@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16.1
+    container_name: pm-db
+    restart: unless-stopped
+    ports:
+      - "5433:5432"  # changed to avoid native Postgres conflict
+    environment:
+      POSTGRES_USER: coco
+      POSTGRES_PASSWORD: jumbo
+      POSTGRES_DB: pmgdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  pgdata:

@@ -1,0 +1,11 @@
+DEFAULT_THUMBNAIL_SIZE = 100  # 100 pixels wide
+DEFAULT_PAGE_SIZE = 900  # 900 pixels wide
+JPG = "jpg"
+PAGES = "pages"
+THUMBNAILS = "thumbnails"
+DOCVERS = "docvers"
+OCR = "ocr"
+PAGE_PDF = "page.pdf"
+INDEX_ADD_DOCS = "index_add_docs"
+WORKER_OCR_DOCUMENT = "worker_ocr_document"
+S3_WORKER_GENERATE_PREVIEW = "s3_worker_generate_preview"
