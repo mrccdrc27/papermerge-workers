@@ -45,12 +45,14 @@ services:
     restart: unless-stopped
     command: ["worker"]  # required by entrypoint.sh
     environment:
-      PAPERMERGE__DATABASE__URL: postgresql://coco:jumbo@db:5432/pmgdb  # <-- fix here
+      PAPERMERGE__DATABASE__URL: postgresql://coco:jumbo@db:5433/pmgdb
       PAPERMERGE__REDIS__URL: redis://pmg_redis:6379/0
-      PAPERMERGE__MAIN__MEDIA_ROOT: /app/media
+      PAPERMERGE__MAIN__MEDIA_ROOT: /data
       CELERY_BROKER_URL: redis://pmg_redis:6379/0
       CELERY_RESULT_BACKEND: redis://pmg_redis:6379/0
-      OCR_WORKER_ARGS: "--loglevel=info -Q ocr"
+      OCR_WORKER_ARGS: "-Q ocr"
+    volumes:
+      - ~/var/pmgdata:/data
     depends_on:
       - db
       - redis
@@ -63,10 +65,45 @@ services:
       PAPERMERGE__DATABASE__URL: postgres://coco:jumbo@db:5433/pmgdb
       PAPERMERGE__REDIS__URL: redis://pmg_redis:6379/0
       PAPERMERGE__SEARCH__URL: http://papermerge-solr:8983/solr/papermerge
+      I3_WORKER_ARGS: "-Q i3"
     depends_on:
       - db
       - redis
       - solr
+
+  s3worker:
+    build:
+      context: ./Papermerge/s3-worker
+      dockerfile: docker/Dockerfile
+    container_name: s3-worker
+    restart: unless-stopped
+    command: ["worker"]  # required by entrypoint.sh
+    environment:
+      PAPERMERGE__DATABASE__URL: postgresql://coco:jumbo@db:5433/pmgdb
+      PAPERMERGE__REDIS__URL: redis://pmg_redis:6379/0
+      PAPERMERGE__MAIN__MEDIA_ROOT: /data
+      CELERY_BROKER_URL: redis://pmg_redis:6379/0
+      CELERY_RESULT_BACKEND: redis://pmg_redis:6379/0
+      PAPERMERGE__S3__BUCKET_NAME: papermerge-docs
+      # Railway S3 Credentials
+      AWS_ACCESS_KEY_ID: "ugzBfIA0nJ6bXrn4Q6g7"
+      AWS_SECRET_ACCESS_KEY: "ad6Jznm52GildpQi4EVe9LkzVNG0OEylS6IGs72O"
+      # Set the correct S3 endpoint
+      AWS_ENDPOINT_URL: "https://bucket-production-7efb.up.railway.app:443"
+      AWS_S3_ENDPOINT_URL: "https://bucket-production-7efb.up.railway.app:443"
+      AWS_REGION_NAME: "us-east-1"
+      AWS_S3_USE_HTTPS: "1"
+      AWS_VERIFY_SSL: "false"
+      AWS_S3_ADDRESSING_STYLE: "path"
+      # Worker Configuration
+      S3_WORKER_ARGS: "--loglevel=debug -Q s3"  # Increase log level to debug
+      PAPERMERGE__S3__COPY_LOCAL_TO_S3: "true"  # Ensure copying is enabled
+      PAPERMERGE__MAIN__LOGGING_CFG: /etc/papermerge/logging.yaml
+    volumes:
+      - ~/var/pmgdata:/data
+    depends_on:
+      - db
+      - redis
 
 volumes:
   pgdata:

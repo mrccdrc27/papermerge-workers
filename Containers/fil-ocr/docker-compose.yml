@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  fil-ocrworker:
+    image: papermerge/tagalog-ocrworker:0.3.1
+    container_name: fil-ocr-worker
+    restart: unless-stopped
+    command: worker
+    environment:
+      AWS_ACCESS_KEY_ID: "ugzBfIA0nJ6bXrn4Q6g7"
+      AWS_SECRET_ACCESS_KEY: "ad6Jznm52GildpQi4EVe9LkzVNG0OEylS6IGs72O"
+      AWS_REGION_NAME: "us-east-1"
+      PAPERMERGE__DATABASE__URL: "postgresql://postgres:KnsWpfvmuGYJfNlXwcGXTfFGIlfBxPFn@turntable.proxy.rlwy.net:21709/railway"
+      PAPERMERGE__REDIS__URL: "redis://default:tCuCLpZwUImXZhAdvzOUCokzJCFefDOL@crossover.proxy.rlwy.net:30740"
+      PAPERMERGE__S3__BUCKET_NAME: "papermerge-docs"
+      CELERY_BROKER_URL: redis://default:tCuCLpZwUImXZhAdvzOUCokzJCFefDOL@crossover.proxy.rlwy.net:30740
+      CELERY_RESULT_BACKEND: redis://default:tCuCLpZwUImXZhAdvzOUCokzJCFefDOL@crossover.proxy.rlwy.net:30740
+      OCR_WORKER_ARGS: "-Q ocr -c 2"
