@@ -4,9 +4,9 @@ Performs OCR on the documents. Optionally can download/upload documents
 from S3 storage.
 
 ## Run it:
-
+    poetry install -E pg
     poetry run task worker
-    poetry run task worker -Q ocr
+     poetry run task worker -Q ocr -E
 
 
 ## Configuration
