@@ -41,4 +41,4 @@ in normal mode would be sent to the search engine.
 
 ## Start Worker
 
-    $ peotry run task worker
+    $ poetry run task worker
